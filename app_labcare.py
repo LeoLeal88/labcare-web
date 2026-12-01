@@ -148,7 +148,7 @@ def buscar_en_manuales(rutas_manuales, consulta, max_caracteres=14000):
 
 # --- FUNCIÓN DE CONSULTA A GEMINI CON ROTACIÓN AUTOMÁTICA ENTRE MODELOS ---
 def consultar_gemini_con_respaldo(api_key, contenidos):
-    modelos = ["gemini-3.8-flash", "gemini-3.8-flash-lite"]
+    modelos = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     client = genai.Client(api_key=api_key)
     ultimo_error = None
     for nombre_modelo in modelos:
@@ -176,19 +176,73 @@ def limpiar_texto_pdf(texto):
 
 
 # --- FUNCIÓN PARA DIVIDIR BLOQUES DE TEXTO EN LÍNEAS EXACTAS DEL PDF ---
-def dividir_en_lineas(texto, ancho_max=88, num_lineas=12):
+def dividir_en_lineas(texto, ancho_max=112, num_lineas=12):
     texto_limpio = limpiar_texto_pdf(texto)
     lineas_resultado = []
     for parrafo in texto_limpio.split("\n"):
-        envueltas = textwrap.wrap(parrafo, width=ancho_max)
-        if not envueltas:
+        if not parrafo.strip():
             lineas_resultado.append("")
         else:
+            envueltas = textwrap.wrap(
+                parrafo,
+                width=ancho_max,
+                break_long_words=False,
+                replace_whitespace=False
+            )
             lineas_resultado.extend(envueltas)
     lineas_resultado = lineas_resultado[:num_lineas]
     while len(lineas_resultado) < num_lineas:
         lineas_resultado.append("")
     return lineas_resultado
+
+
+# --- FUNCIÓN ROBUSTA PARA MARCAR MODALIDAD (PRESENCIAL / TELEFÓNICA / VIRTUAL) ---
+def aplicar_modalidad_pdf(page, modalidad_elegida):
+    """
+    Detecta dinámicamente los widgets de 'Botón de opción 2' (o cualquier botón/checkbox
+    asociado a Presencial / Telefónica / Virtual) ordenándolos por posición horizontal (x0)
+    y aplicando el estado 'On' exacto definido en el diccionario /AP -> /N de cada widget.
+    """
+    if "/Annots" not in page:
+        return "/2"
+
+    widgets_opcion2 = []
+    for annot in page["/Annots"]:
+        obj = annot.get_object()
+        nombre = str(obj.get("/T", ""))
+        parent = obj.get("/Parent")
+        nombre_parent = str(parent.get_object().get("/T", "")) if parent else ""
+
+        if nombre == "Botón de opción 2" or nombre_parent == "Botón de opción 2":
+            rect = obj.get("/Rect", [0, 0, 0, 0])
+            x0 = float(rect[0])
+            estado_on = "/Yes"
+            if "/AP" in obj and "/N" in obj["/AP"]:
+                estados_n = list(obj["/AP"]["/N"].get_object().keys())
+                for est in estados_n:
+                    if str(est) != "/Off":
+                        estado_on = str(est)
+                        break
+            widgets_opcion2.append((x0, obj, estado_on))
+
+    # Ordenar de izquierda a derecha según el diseño visual del PS-F 019:
+    # Posición 0 (izquierda): Presencial | Posición 1 (centro): Telefónica | Posición 2 (derecha): Virtual
+    widgets_opcion2.sort(key=lambda item: item[0])
+
+    indice_objetivo = {"Presencial": 0, "Telefónica": 1, "Virtual": 2}.get(modalidad_elegida, 0)
+    valor_grupo = "/Off"
+
+    for idx, (_, obj_widget, estado_on) in enumerate(widgets_opcion2):
+        if idx == indice_objetivo:
+            obj_widget[NameObject("/AS")] = NameObject(estado_on)
+            obj_widget[NameObject("/V")] = NameObject(estado_on)
+            valor_grupo = estado_on
+            if "/Parent" in obj_widget:
+                obj_widget["/Parent"].get_object()[NameObject("/V")] = NameObject(estado_on)
+        else:
+            obj_widget[NameObject("/AS")] = NameObject("/Off")
+
+    return valor_grupo
 
 
 # --- OBTENER API KEY SEGURA (SIN ERROR SI NO EXISTE secrets.toml LOCAL) ---
@@ -457,10 +511,9 @@ with tab2:
             else "Inspeccion y verificacion tecnica general"
         )
 
-
         def aplicar_respaldo_local():
             st.session_state["motivo_std"] = (
-                f"Solicitud de {tipo_servicio.lower()} para {eq_desc} {eq_marca} {eq_modelo}: {motivo_raw[:85]}".strip()
+                f"Solicitud de {tipo_servicio.lower()} para {eq_desc} {eq_marca} {eq_modelo}: {motivo_raw[:120]}".strip()
             )
             hallazgo_txt = (
                 motivo_raw.strip()
@@ -479,7 +532,6 @@ with tab2:
                 "Continuar monitoreo de control de calidad interno diario. Equipo operativo."
             )
 
-
         if not api_key:
             st.info("Modo local activado. Se exportaron las actividades marcadas directamente a Trabajo Realizado.")
             aplicar_respaldo_local()
@@ -488,10 +540,10 @@ with tab2:
                 prompt = f"""
                 Eres un Ingeniero Biomedico Senior especialista en laboratorio clinico (Labcare de Colombia).
                 Redacta un reporte tecnico formal para el formato PS-F 019 del equipo:
-                - Tipo de equipo: {eq_desc}
-                - Marca: {eq_marca}
-                - Modelo: {eq_modelo}
-                - Tipo de servicio: {tipo_servicio}
+- Tipo de equipo: {eq_desc}
+- Marca: {eq_marca}
+- Modelo: {eq_modelo}
+- Tipo de servicio: {tipo_servicio}
 
                 IMPORTANTE: Debes incorporar obligatoriamente en la seccion de TRABAJO_REALIZADO unicamente estas actividades seleccionadas del protocolo:
                 {resumen_protocolo}
@@ -501,11 +553,11 @@ with tab2:
 
                 NO uses tildes ni caracteres especiales, escribe en espanol claro y tecnico.
                 Responde ESTRICTAMENTE con este formato separado por '|||':
-                MOTIVO_ESTANDARIZADO (maximo 140 caracteres)
+                MOTIVO_ESTANDARIZADO (maximo 190 caracteres)
                 |||
-                TRABAJO_REALIZADO (redactado en tercera persona tecnica, estructurado en 1. HALLAZGO, 2. ACCION TOMADA incluyendo las actividades marcadas y 3. VERIFICACION, maximo 800 caracteres, sin asteriscos ni markdown)
+                TRABAJO_REALIZADO (redactado en tercera persona tecnica, estructurado en 1. HALLAZGO, 2. ACCION TOMADA incluyendo las actividades marcadas y 3. VERIFICACION, maximo 1150 caracteres, sin asteriscos ni markdown)
                 |||
-                PENDIENTES_RECOMENDACIONES (maximo 180 caracteres, sin asteriscos ni markdown)
+                PENDIENTES_RECOMENDACIONES (maximo 260 caracteres, sin asteriscos ni markdown)
                 """
                 texto_resp, modelo_usado = consultar_gemini_con_respaldo(api_key, [prompt])
                 partes = texto_resp.split("|||")
@@ -640,11 +692,13 @@ with tab3:
                                 else:
                                     obj[NameObject("/DA")] = TextStringObject("/Helv 8.5 Tf 0 g")
 
-                lineas_motivo = dividir_en_lineas(motivo_final, ancho_max=90, num_lineas=2)
-                lineas_trabajo = dividir_en_lineas(trabajo_final, ancho_max=90, num_lineas=12)
-                lineas_pendientes = dividir_en_lineas(pendientes_final, ancho_max=90, num_lineas=3)
+                # Ancho ajustado al tamaño real de los renglones del formato PS-F 019
+                lineas_motivo = dividir_en_lineas(motivo_final, ancho_max=112, num_lineas=2)
+                lineas_trabajo = dividir_en_lineas(trabajo_final, ancho_max=112, num_lineas=12)
+                lineas_pendientes = dividir_en_lineas(pendientes_final, ancho_max=112, num_lineas=3)
 
-                mapa_modalidad = {"Presencial": "/1", "Telefónica": "/0", "Virtual": "/2"}
+                # Marcar dinámicamente la modalidad (Presencial / Telefónica / Virtual) en el PDF
+                valor_modalidad_pdf = aplicar_modalidad_pdf(writer.pages[0], modalidad)
 
                 campos_repuestos_pdf = [
                     ("Campo de texto 25", "Campo de texto 31", "Campo de texto 37"),
@@ -672,7 +726,7 @@ with tab3:
                     "Campo de texto 11": limpiar_texto_pdf(eq_fw),
                     "Cuadro combinado 1": limpiar_texto_pdf(tipo_servicio),
                     "Campo de texto 59": limpiar_texto_pdf(cual_otro),
-                    "Botón de opción 2": mapa_modalidad[modalidad],
+                    "Botón de opción 2": valor_modalidad_pdf,
                     "Campo de texto 18": limpiar_texto_pdf(fecha_sol),
                     "Campo de texto 19": limpiar_texto_pdf(hora_sol),
                     "Campo de texto 58": limpiar_texto_pdf(fecha_ini),
@@ -725,6 +779,8 @@ with tab3:
                     datos_pdf[der[5][2]] = "" if chk_funcionando else "X"
 
                 writer.update_page_form_field_values(writer.pages[0], datos_pdf, auto_regenerate=False)
+                # Reaplicar los estados visuales /AS de los botones de opción tras actualizar campos
+                aplicar_modalidad_pdf(writer.pages[0], modalidad)
 
                 buffer_pdf = io.BytesIO()
                 writer.write(buffer_pdf)
@@ -823,20 +879,20 @@ with tab4:
                         prompt_trouble = f"""
                         Eres un Especialista Senior de Soporte Tecnico Biomedico de Labcare de Colombia.
                         Analiza la siguiente falla reportada para el equipo:
-                        - Tipo: {eq_desc}
-                        - Marca: {eq_marca}
-                        - Modelo: {eq_modelo}
-                        - Codigo de error ingresado: {codigo_error_input or 'No especificado'}
-                        - Sintoma descrito: {descripcion_falla_input or 'Ver captura adjunta'}
+- Tipo: {eq_desc}
+- Marca: {eq_marca}
+- Modelo: {eq_modelo}
+- Codigo de error ingresado: {codigo_error_input or 'No especificado'}
+- Sintoma descrito: {descripcion_falla_input or 'Ver captura adjunta'}
 
                         Extractos relevantes de los manuales de servicio/usuario cargados:
                         {contexto_manual if contexto_manual else 'No se encontraron fragmentos textuales; usa tu conocimiento tecnico oficial del fabricante.'}
 
                         Entrega una guia practica de Troubleshooting estructurada en español claro:
-                        1. **Interpretacion del Error / Alarma** (que significa y que subsistema involucra).
-                        2. **Causas Raiz Mas Probables** (ordenadas de mayor a menor frecuencia).
-                        3. **Pasos de Verificacion y Solucion en Campo** (lista numerada paso a paso para el ingeniero).
-                        4. **Repuestos o Consumibles a Verificar**.
+1. **Interpretacion del Error / Alarma** (que significa y que subsistema involucra).
+2. **Causas Raiz Mas Probables** (ordenadas de mayor a menor frecuencia).
+3. **Pasos de Verificacion y Solucion en Campo** (lista numerada paso a paso para el ingeniero).
+4. **Repuestos o Consumibles a Verificar**.
                         """
                         contenidos_ia = [prompt_trouble]
                         if captura_error is not None:
