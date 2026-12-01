@@ -148,7 +148,7 @@ def buscar_en_manuales(rutas_manuales, consulta, max_caracteres=14000):
 
 # --- FUNCIÓN DE CONSULTA A GEMINI CON ROTACIÓN AUTOMÁTICA ENTRE MODELOS ---
 def consultar_gemini_con_respaldo(api_key, contenidos):
-    modelos = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    modelos = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     client = genai.Client(api_key=api_key)
     ultimo_error = None
     for nombre_modelo in modelos:
