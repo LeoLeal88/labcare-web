@@ -192,26 +192,30 @@ def dividir_en_lineas(texto, ancho_max=122, num_lineas=12):
     return lineas_resultado
 
 
-# --- FUNCIÓN PARA FORMATEAR DE MANERA ORDENADA EL CUERPO DEL REPORTE ---
+# --- FUNCIONES PARA FORMATEAR UNA ACTIVIDAD POR RENGLÓN CON "- HECHO" ---
+def formatear_actividad_un_renglon(numero, texto_act, ancho_renglon=122):
+    prefijo = f"{numero}. "
+    sufijo = " - HECHO"
+    espacio_disponible = ancho_renglon - len(prefijo) - len(sufijo)
+    cuerpo = " ".join(texto_act.strip().rstrip(";.").split())
+    if len(cuerpo) > espacio_disponible:
+        cuerpo = cuerpo[:espacio_disponible - 3].rstrip() + "..."
+    return f"{prefijo}{cuerpo}{sufijo}"
+
+
 def construir_texto_organizado(tipo_serv, actividades, notas, motivo=""):
     bloques = []
     if motivo and motivo.strip():
-        bloques.append(f"DIAGNOSTICO / MOTIVO: {motivo.strip().rstrip('.')}.")
+        bloques.append(f"MOTIVO: {motivo.strip().rstrip('.')}.")
 
     if actividades:
         items_limpios = [act.strip().rstrip(";.") for act in actividades if act.strip()]
-        # Si son pocas actividades (<= 5), se listan una por renglón con guion;
-        # si son muchas (6 a 10), se agrupan ordenadamente en pasos numerados para que quepan en las 12 líneas.
-        if len(items_limpios) <= 5:
-            bloques.append(f"ACTIVIDADES DE {tipo_serv.upper()}:")
-            for item in items_limpios:
-                bloques.append(f"- {item}.")
-        else:
-            pasos_numerados = " ".join(f"({i + 1}) {item}." for i, item in enumerate(items_limpios))
-            bloques.append(f"PROTOCOLO DE {tipo_serv.upper()}: {pasos_numerados}")
+        bloques.append(f"PROTOCOLO DE {tipo_serv.upper()}:")
+        for idx, item in enumerate(items_limpios, start=1):
+            bloques.append(formatear_actividad_un_renglon(idx, item, ancho_renglon=122))
 
     if notas and notas.strip():
-        bloques.append(f"OBSERVACIONES Y ESTADO FINAL: {notas.strip().rstrip('.')}.")
+        bloques.append(f"OBSERVACIONES: {notas.strip().rstrip('.')}.")
 
     return "\n".join(bloques)
 
@@ -507,7 +511,7 @@ with tab2:
         height=100
     )
 
-    # Construcción limpia y estructurada sin puntos y comas desordenados
+    # Construcción limpia: una actividad por renglón y "- HECHO" al frente
     texto_protocolo_importado = construir_texto_organizado(
         tipo_servicio,
         actividades_seleccionadas,
@@ -536,7 +540,7 @@ with tab2:
             )
 
         if not api_key:
-            st.info("Modo local activado. Se exportaron las actividades marcadas con formato estructurado.")
+            st.info("Modo local activado. Se exportaron las actividades marcadas por renglón con '- HECHO'.")
             aplicar_respaldo_local()
         else:
             try:
@@ -556,11 +560,10 @@ with tab2:
 
                 Reglas estrictas de formato:
                 - NO uses tildes ni caracteres especiales, escribe en espanol claro y tecnico.
-                - NO uses puntos y comas para pegar oraciones largas; separa cada bloque con salto de linea.
-                - Estructura TRABAJO_REALIZADO en 3 lineas claras:
-                  1. HALLAZGO: (descripcion breve y concreta)
-                  2. ACCION TOMADA: (actividades ejecutadas bien redactadas y fluidas)
-                  3. VERIFICACION: (pruebas funcionales, calibracion/controles y estado operativo)
+                - NO escribas parrafos de corrido ni unas actividades con punto y coma.
+                - En TRABAJO_REALIZADO coloca primero una linea corta: PROTOCOLO DE {tipo_servicio.upper()}:
+                - Luego escribe CADA actividad seleccionada en su propio renglon independiente numerado (1., 2., 3., ...), de maximo 115 caracteres cada linea, terminando exactamente con: - HECHO
+                - Al final agrega una linea corta: OBSERVACIONES: (estado operativo del equipo).
                 Responde ESTRICTAMENTE con este formato separado por '|||':
                 MOTIVO_ESTANDARIZADO (maximo 210 caracteres, 1 o 2 lineas)
                 |||
@@ -574,7 +577,7 @@ with tab2:
                     st.session_state["motivo_std"] = partes[0].strip()
                     st.session_state["trabajo_std"] = partes[1].strip()
                     st.session_state["pendientes_std"] = partes[2].strip()
-                    st.success(f"✅ Reporte generado por IA ({modelo_usado}) con formato estructurado.")
+                    st.success(f"✅ Reporte generado por IA ({modelo_usado}) por renglón con '- HECHO'.")
                 else:
                     st.session_state["trabajo_std"] = texto_resp.strip()
             except Exception as err_ia:
@@ -595,7 +598,7 @@ with tab2:
     trabajo_final = st.text_area(
         "Trabajo realizado / Acción tomada (va al PDF - 12 renglones):",
         value=st.session_state.get("trabajo_std", texto_protocolo_importado),
-        height=200
+        height=220
     )
     pendientes_final = st.text_area(
         "Actividades pendientes y/o recomendaciones (va al PDF - 3 renglones):",
@@ -612,7 +615,7 @@ with tab3:
 
     if len(catalogo_repuestos_equipo) == 1:
         st.info(
-            "Este equipo aún no tiene repuestos registrados. Puedes agregarlos en el panel izquierdo (`🔩 Agregar repuestos`) o ingresar uno rápido aquí abajo."
+            "Este equipo aún no tiene repuestos registrados. Puedes agregarlos en el panel izquierdo (`🔩 Agregar repuestos`) o ingresar uno rápido aquí abajo. Si no se instalan repuestos, se colocarán guiones (`---`) automáticamente."
         )
 
     if equipo_actual_key:
@@ -765,6 +768,7 @@ with tab3:
                     "Campo de texto 44": limpiar_texto_pdf(resp_ingeniero),
                 }
 
+                # Llenar repuestos instalados o anular filas sin repuesto con "---" por gestión de calidad
                 for idx, (sel, cant) in enumerate(repuestos_elegidos):
                     ref, desc = catalogo_repuestos_equipo[sel]
                     c_ref, c_desc, c_cant = campos_repuestos_pdf[idx]
@@ -773,9 +777,9 @@ with tab3:
                         datos_pdf[c_desc] = limpiar_texto_pdf(desc)
                         datos_pdf[c_cant] = str(cant)
                     else:
-                        datos_pdf[c_ref] = ""
-                        datos_pdf[c_desc] = ""
-                        datos_pdf[c_cant] = ""
+                        datos_pdf[c_ref] = "---"
+                        datos_pdf[c_desc] = "---"
+                        datos_pdf[c_cant] = "---"
 
                 izq = sorted([c for c in cuadros_inferiores if c[0] < 300], key=lambda c: (-round(c[1] / 5), c[0]))
                 der = sorted([c for c in cuadros_inferiores if c[0] >= 300], key=lambda c: (-round(c[1] / 5), c[0]))
