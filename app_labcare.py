@@ -667,9 +667,9 @@ with tab3:
         resp_ingeniero = st.text_input("Nombre ingeniero(a) Labcare", value="Leonardo Leal")
 
     if st.button("📄 Generar Reporte Oficial PS-F 019 (PDF)", type="primary"):
-        if not chk_funcionando or not chk_limpio:
+        if not chk_funcionando or not chk_limpio or not chk_satisfaccion:
             st.error(
-                "⚠️ Bloqueo de calidad: Debes confirmar que el equipo queda limpio y funcionando correctamente antes de cerrar el reporte."
+                "⚠️ Bloqueo de calidad: Debes confirmar que el equipo queda limpio, funcionando correctamente y recibido a satisfacción antes de cerrar el reporte."
             )
         else:
             try:
