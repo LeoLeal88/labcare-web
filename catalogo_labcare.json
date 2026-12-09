@@ -70,6 +70,15 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/CHORUS-EVO-Service-Manual-Rev.-1.1-EN-02.2025.pdf",
+      "manuales_labcare/CHORUS EVO MANUAL DE USUARIO Rev. 1.2 ES (02.2025).pdf",
+      "manuales_labcare/Chorus-EVO-INSTALLATION-GUIDE-Rev.-1.2-EN-02-2025.pdf",
+      "manuales_labcare/3-CHORUS EVO_ service rev5 20gen25.pdf",
+      "manuales_labcare/CHORUS-EVO-Service-Manual-Rev.-1.4-EN-11.2025.pdf",
+      "manuales_labcare/3-CHORUS EVO_ service rev5 20gen25 ESP.pdf",
+      "manuales_labcare/CHORUS_EVO_LIS_IMPLEMENTACION_AST_M.pdf",
+      "manuales_labcare/CHORUS_EVO_LIS_IMPLEMENTACION_AVANZADA_ASTM.pdf"
+    ]
   }
 }
