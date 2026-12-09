@@ -128,6 +128,15 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/CS480 CS680 Service ManualREV.2021-10.pdf",
+      "manuales_labcare/CS480 680 user manual 2019-06 D.1.pdf",
+      "manuales_labcare/CS-480 680 Maintenance Procedure EN 1033791 2017-05.pdf",
+      "manuales_labcare/CS-480 680 Operation Procedure EN 1033788 2018-06.pdf",
+      "manuales_labcare/CS400.600 tubing diagram with tube number.pdf",
+      "manuales_labcare/DIRUI config regional.pdf",
+      "manuales_labcare/CS680 tubing diagram.pdf",
+      "manuales_labcare/Reagent&Sample Disk Assemble.pdf"
+    ]
   }
 }
