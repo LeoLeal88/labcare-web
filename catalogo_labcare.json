@@ -13,5 +13,14 @@
       "manuales_labcare/LD-600 hydraulic diagram.pdf",
       "manuales_labcare/1.1 Operation Manual_Fully Automated HbA1c Analyzer LD-600_EN.pdf"
     ]
+  },
+  "Trinity Premier Hb9210 (Analizador Automatizado para Hemoglobina Glicosilada HbA1c)": {
+    "tipo_equipo": "Analizador Automatizado para Hemoglobina Glicosilada HbA1c",
+    "marca": "Trinity",
+    "modelo": "Premier Hb9210",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
