@@ -45,5 +45,14 @@
       "manuales_labcare/05 Immu F6 Commissioning Manual-0622.pdf",
       "manuales_labcare/Immu F6 liquid system upgrade guide V1.0.pdf"
     ]
+  },
+  "Diesse (Italia) Chorus Trio (Analizador Automatizado de Inmunología)": {
+    "tipo_equipo": "Analizador Automatizado de Inmunología",
+    "marca": "Diesse (Italia)",
+    "modelo": "Chorus Trio",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
