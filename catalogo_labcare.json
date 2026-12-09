@@ -1,0 +1,16 @@
+{
+  "Labnovation LD-600 (Analizador Automatizado HPLC para HbA1C y Variantes de Hemoglobina)": {
+    "tipo_equipo": "Analizador Automatizado HPLC para HbA1C y Variantes de Hemoglobina",
+    "marca": "Labnovation",
+    "modelo": "LD-600",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": [
+      "manuales_labcare/LD600 Quick Guide V1.pdf .pdf",
+      "manuales_labcare/LD-600 Service Engineer Exam (EN).pdf",
+      "manuales_labcare/1.2 Operation Manual_Fully Automated HbA1c Analyzer LD-600_ES.pdf",
+      "manuales_labcare/LD-600 hydraulic diagram.pdf"
+    ]
+  }
+}
