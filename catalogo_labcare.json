@@ -36,6 +36,14 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/Immu F6 LIS Interface Manual V1.0 Esp.pdf",
+      "manuales_labcare/Immu F6 LIS Interface Manual V1.0.pdf",
+      "manuales_labcare/Immu F6 Service Manual_V1.0_jun2023.pdf",
+      "manuales_labcare/Manual IFU_Immu F6 series_Spanish.pdf",
+      "manuales_labcare/05 Immu F6 Commissioning Manual-0622 ESP..pdf",
+      "manuales_labcare/05 Immu F6 Commissioning Manual-0622.pdf",
+      "manuales_labcare/Immu F6 liquid system upgrade guide V1.0.pdf"
+    ]
   }
 }
