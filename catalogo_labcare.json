@@ -53,6 +53,14 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/DRIVER GUIDE WIN 10 eng.pdf",
+      "manuales_labcare/Principales Errores Chorus.pdf",
+      "manuales_labcare/warning_errors_manual_chorus_trio__expander_rev_1.2_07.2021_en (1).pdf",
+      "manuales_labcare/chorus_trio_expander_service_manual_rev._3_en_05.2022.pdf",
+      "manuales_labcare/Pictorial-Spare-Parts-rev-3.4.pdf",
+      "manuales_labcare/Technical Information 20240612 Chorus sw 1.2.11 fw7.2.10V3  EN.pdf",
+      "manuales_labcare/Notes-for-1.2.11-Expander-SW-update-via-.CPK-file.pdf"
+    ]
   }
 }
