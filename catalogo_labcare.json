@@ -100,5 +100,14 @@
       "manuales_labcare/3.LD-560 Calibration & QC.pdf",
       "manuales_labcare/06.EN Calibration instruction.pdf"
     ]
+  },
+  "Dirui CM-180 (Analizador de Inmunoensayos por Quimioluminiscencia)": {
+    "tipo_equipo": "Analizador de Inmunoensayos por Quimioluminiscencia",
+    "marca": "Dirui",
+    "modelo": "CM-180",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
