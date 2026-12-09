@@ -28,5 +28,14 @@
       "manuales_labcare/Premier-Hb9210™- Data Transmission LIS Protocol.pdf",
       "manuales_labcare/LIS-Cable-Connector-Extension-Kit-Installation_16-Apr-13.pdf"
     ]
+  },
+  "Medcaptain Immu F6 (Analizador Automatizado (Quimioluminiscencia))": {
+    "tipo_equipo": "Analizador Automatizado (Quimioluminiscencia)",
+    "marca": "Medcaptain",
+    "modelo": "Immu F6",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
