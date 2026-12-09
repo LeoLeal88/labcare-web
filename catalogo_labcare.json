@@ -80,5 +80,14 @@
       "manuales_labcare/CHORUS_EVO_LIS_IMPLEMENTACION_AST_M.pdf",
       "manuales_labcare/CHORUS_EVO_LIS_IMPLEMENTACION_AVANZADA_ASTM.pdf"
     ]
+  },
+  "Labnovation LD-560 (Analizador Automatizado HPLC para HbA1C)": {
+    "tipo_equipo": "Analizador Automatizado HPLC para HbA1C",
+    "marca": "Labnovation",
+    "modelo": "LD-560",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
