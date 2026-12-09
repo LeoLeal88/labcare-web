@@ -4,6 +4,7 @@ import unicodedata
 import io
 import json
 import os
+import time
 import base64
 import urllib.request
 import urllib.error
@@ -187,7 +188,6 @@ def cargar_catalogo():
         return catalogo_gh
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            # El archivo aún no existe en el repo; se creará en el primer guardado
             st.session_state["github_catalogo_sha"] = None
             st.session_state["estado_nube"] = "conectado_nuevo"
             return cargar_catalogo_local()
@@ -254,23 +254,30 @@ def buscar_en_manuales(rutas_manuales, consulta, max_caracteres=14000):
     return resultado[:max_caracteres]
 
 
-# --- FUNCIÓN DE CONSULTA A GEMINI CON ROTACIÓN AUTOMÁTICA ENTRE MODELOS ---
+# --- FUNCIÓN DE CONSULTA A GEMINI CON ROTACIÓN AUTOMÁTICA Y REINTENTO (429 / 503) ---
 def consultar_gemini_con_respaldo(api_key, contenidos):
-    modelos = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
+    modelos = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
     client = genai.Client(api_key=api_key)
     ultimo_error = None
     for nombre_modelo in modelos:
-        try:
-            resp = client.models.generate_content(
-                model=nombre_modelo,
-                contents=contenidos
-            )
-            return resp.text, nombre_modelo
-        except Exception as e:
-            ultimo_error = e
-            if "429" in str(e) or "404" in str(e):
-                continue
-            raise e
+        for intento in range(2):
+            try:
+                resp = client.models.generate_content(
+                    model=nombre_modelo,
+                    contents=contenidos
+                )
+                return resp.text, nombre_modelo
+            except Exception as e:
+                ultimo_error = e
+                err_txt = str(e)
+                if any(cod in err_txt for cod in ("503", "429", "500", "UNAVAILABLE", "RESOURCE_EXHAUSTED")):
+                    if intento == 0:
+                        time.sleep(1.5)
+                        continue
+                    break  # Pasa al siguiente modelo disponible
+                if "404" in err_txt:
+                    break
+                raise e
     raise ultimo_error
 
 
