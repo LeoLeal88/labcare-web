@@ -120,5 +120,14 @@
       "manuales_labcare/WP-CM-180Plus service manual 2021-06.pdf",
       "manuales_labcare/Error 46-185 reaction disk optocoupler CM180.pdf"
     ]
+  },
+  "Dirui CS-480 (Analizador de Bioquímica Automatizado)": {
+    "tipo_equipo": "Analizador de Bioquímica Automatizado",
+    "marca": "Dirui",
+    "modelo": "CS-480",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
