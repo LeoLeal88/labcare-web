@@ -108,6 +108,17 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/CM-180P operation procedure 2021-03.pdf",
+      "manuales_labcare/CM-180P service  manual2024.04.26.pdf",
+      "manuales_labcare/CM180P tubing diagram.pdf",
+      "manuales_labcare/CM-180P user manual 2024-03.pdf",
+      "manuales_labcare/CM-180  RECOMENDACIONES PARA EVITAR ARRASTRE DEL GEL DE TUBO DE MUESTRA PRIMARIO.pdf",
+      "manuales_labcare/CM-180 maintenance procedure 2024-03.pdf",
+      "manuales_labcare/CM180P how to do the probe height calibration .pdf",
+      "manuales_labcare/CM-180P installation acceptance report 2021-03.pdf",
+      "manuales_labcare/WP-CM-180Plus service manual 2021-06.pdf",
+      "manuales_labcare/Error 46-185 reaction disk optocoupler CM180.pdf"
+    ]
   }
 }
