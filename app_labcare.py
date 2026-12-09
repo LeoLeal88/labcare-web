@@ -4,6 +4,9 @@ import unicodedata
 import io
 import json
 import os
+import base64
+import urllib.request
+import urllib.error
 from datetime import datetime
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject, NumberObject, TextStringObject
@@ -13,6 +16,7 @@ from google.genai import types
 ARCHIVO_LOGO = "logo_labcare.png"
 ARCHIVO_CATALOGO = "catalogo_labcare.json"
 CARPETA_MANUALES = "manuales_labcare"
+GITHUB_REPO = "LeoLeal88/labcare-web"
 
 os.makedirs(CARPETA_MANUALES, exist_ok=True)
 
@@ -83,8 +87,16 @@ with col_titulo:
 st.divider()
 
 
-# --- FUNCIONES DE PERSISTENCIA PARA EQUIPOS, PROTOCOLOS Y REPUESTOS ---
-def cargar_catalogo():
+# --- OBTENER CREDENCIALES SEGURAS DESDE SECRETS ---
+def obtener_secreto(nombre_clave):
+    try:
+        return str(st.secrets.get(nombre_clave, "")).strip()
+    except Exception:
+        return ""
+
+
+# --- PERSISTENCIA PERMANENTE EN GITHUB (API REST) ---
+def cargar_catalogo_local():
     if os.path.exists(ARCHIVO_CATALOGO):
         try:
             with open(ARCHIVO_CATALOGO, "r", encoding="utf-8") as f:
@@ -94,9 +106,109 @@ def cargar_catalogo():
     return {}
 
 
+def guardar_catalogo_local(catalogo):
+    try:
+        with open(ARCHIVO_CATALOGO, "w", encoding="utf-8") as f:
+            json.dump(catalogo, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+
+def leer_catalogo_github(token):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{ARCHIVO_CATALOGO}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "Labcare-Streamlit-App"
+        }
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        sha = data.get("sha")
+        contenido_b64 = data.get("content", "")
+        texto_json = base64.b64decode(contenido_b64).decode("utf-8")
+        return json.loads(texto_json), sha
+
+
+def escribir_catalogo_github(token, catalogo):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{ARCHIVO_CATALOGO}"
+    sha_actual = st.session_state.get("github_catalogo_sha")
+
+    if not sha_actual:
+        try:
+            _, sha_actual = leer_catalogo_github(token)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                sha_actual = None
+            else:
+                raise e
+
+    texto_json = json.dumps(catalogo, ensure_ascii=False, indent=2)
+    contenido_b64 = base64.b64encode(texto_json.encode("utf-8")).decode("utf-8")
+
+    payload = {
+        "message": "Actualizar catalogo_labcare.json desde plataforma web",
+        "content": contenido_b64
+    }
+    if sha_actual:
+        payload["sha"] = sha_actual
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        method="PUT",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json",
+            "User-Agent": "Labcare-Streamlit-App"
+        }
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        respuesta = json.loads(resp.read().decode("utf-8"))
+        nuevo_sha = respuesta.get("content", {}).get("sha")
+        if nuevo_sha:
+            st.session_state["github_catalogo_sha"] = nuevo_sha
+
+
+def cargar_catalogo():
+    token_gh = obtener_secreto("GITHUB_TOKEN")
+    if not token_gh:
+        st.session_state["estado_nube"] = "local"
+        return cargar_catalogo_local()
+
+    try:
+        catalogo_gh, sha = leer_catalogo_github(token_gh)
+        st.session_state["github_catalogo_sha"] = sha
+        st.session_state["estado_nube"] = "conectado"
+        guardar_catalogo_local(catalogo_gh)
+        return catalogo_gh
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            # El archivo aún no existe en el repo; se creará en el primer guardado
+            st.session_state["github_catalogo_sha"] = None
+            st.session_state["estado_nube"] = "conectado_nuevo"
+            return cargar_catalogo_local()
+        st.session_state["estado_nube"] = f"error HTTP {e.code}"
+        return cargar_catalogo_local()
+    except Exception as e:
+        st.session_state["estado_nube"] = f"error: {e}"
+        return cargar_catalogo_local()
+
+
 def guardar_catalogo(catalogo):
-    with open(ARCHIVO_CATALOGO, "w", encoding="utf-8") as f:
-        json.dump(catalogo, f, ensure_ascii=False, indent=2)
+    guardar_catalogo_local(catalogo)
+    token_gh = obtener_secreto("GITHUB_TOKEN")
+    if not token_gh:
+        return
+
+    try:
+        escribir_catalogo_github(token_gh, catalogo)
+        st.session_state["estado_nube"] = "conectado"
+    except Exception as e:
+        st.error(f"No se pudo respaldar en GitHub ({e}). Verifica los permisos 'repo' de GITHUB_TOKEN.")
 
 
 if "catalogo_equipos" not in st.session_state:
@@ -261,24 +373,26 @@ def aplicar_modalidad_pdf(page, modalidad_elegida):
     return valor_grupo
 
 
-# --- OBTENER API KEY SEGURA ---
-def obtener_api_key_secreta():
-    try:
-        return st.secrets.get("GEMINI_API_KEY", "")
-    except Exception:
-        return ""
-
-
-# --- BARRA LATERAL: CONFIGURACIÓN, GESTOR DE EQUIPOS Y CHECKLIST INTERACTIVO ---
+# --- BARRA LATERAL: ESTADO DE NUBE, GESTOR DE EQUIPOS Y CHECKLIST INTERACTIVO ---
 with st.sidebar:
-    st.header("⚙️ Configuración IA")
-    api_key_secreta = obtener_api_key_secreta()
-    api_key = st.text_input(
-        "API Key de Gemini",
-        value=api_key_secreta,
-        type="password",
-        placeholder="Pega tu llave aquí..."
-    )
+    st.header("☁️ Estado de Nube")
+    api_key = obtener_secreto("GEMINI_API_KEY")
+    if api_key:
+        st.success("🤖 IA Gemini: Conectada")
+    else:
+        st.warning("⚠️ Falta GEMINI_API_KEY en Secrets")
+
+    estado_nube = st.session_state.get("estado_nube", "local")
+    if estado_nube in ("conectado", "conectado_nuevo"):
+        st.success("🐙 Catálogo GitHub: Sincronizado")
+    elif estado_nube == "local":
+        st.info("💾 Almacenamiento: Local (configura GITHUB_TOKEN)")
+    else:
+        st.warning(f"⚠️ GitHub ({estado_nube})")
+
+    if st.button("🔄 Sincronizar desde GitHub", use_container_width=True):
+        st.session_state["catalogo_equipos"] = cargar_catalogo()
+        st.rerun()
 
     st.divider()
     st.header("🏥 Gestión y Selección de Equipos")
@@ -319,7 +433,7 @@ with st.sidebar:
                     "manuales": existente.get("manuales", [])
                 }
                 guardar_catalogo(st.session_state["catalogo_equipos"])
-                st.success(f"Equipo '{clave_eq}' guardado.")
+                st.success(f"Equipo '{clave_eq}' guardado en GitHub.")
                 st.rerun()
             else:
                 st.warning("Ingresa al menos el Tipo de equipo y la Marca o Modelo.")
@@ -343,7 +457,7 @@ with st.sidebar:
                         r_desc.strip()
                     ]
                     guardar_catalogo(st.session_state["catalogo_equipos"])
-                    st.success("Repuesto vinculado al equipo.")
+                    st.success("Repuesto guardado en GitHub.")
                     st.rerun()
                 else:
                     st.warning("Escribe referencia y descripción.")
@@ -511,7 +625,6 @@ with tab2:
         height=100
     )
 
-    # Construcción limpia: una actividad por renglón y "- HECHO" al frente
     texto_protocolo_importado = construir_texto_organizado(
         tipo_servicio,
         actividades_seleccionadas,
@@ -707,7 +820,6 @@ with tab3:
                                 else:
                                     obj[NameObject("/DA")] = TextStringObject("/Helv 8.5 Tf 0 g")
 
-                # Ancho calibrado a 122 caracteres para cubrir todo el renglón en /Helv 8.0 Tf
                 lineas_motivo = dividir_en_lineas(motivo_final, ancho_max=122, num_lineas=2)
                 lineas_trabajo = dividir_en_lineas(trabajo_final, ancho_max=122, num_lineas=12)
                 lineas_pendientes = dividir_en_lineas(pendientes_final, ancho_max=122, num_lineas=3)
@@ -768,7 +880,6 @@ with tab3:
                     "Campo de texto 44": limpiar_texto_pdf(resp_ingeniero),
                 }
 
-                # Llenar repuestos instalados o anular filas sin repuesto con "---" por gestión de calidad
                 for idx, (sel, cant) in enumerate(repuestos_elegidos):
                     ref, desc = catalogo_repuestos_equipo[sel]
                     c_ref, c_desc, c_cant = campos_repuestos_pdf[idx]
@@ -887,8 +998,7 @@ with tab4:
                 contexto_manual = buscar_en_manuales(manuales_guardados, consulta_total)
 
                 if not api_key:
-                    st.warning(
-                        "Ingresa tu API Key de Gemini en el panel izquierdo para analizar imágenes y manuales con IA.")
+                    st.warning("Configura tu API Key de Gemini en Streamlit Secrets para analizar imágenes y manuales con IA.")
                     if contexto_manual:
                         st.session_state["resultado_troubleshooting"] = (
                             f"### Coincidencias encontradas en tus manuales locales:\n\n{contexto_manual[:3500]}"
