@@ -88,6 +88,17 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/7.LD-560,LD-561,LD-562 service manual V2.0.pdf",
+      "manuales_labcare/6.LD 560&562 Frequent malfunction and maintenance.pdf",
+      "manuales_labcare/Cuidado y Mantenimiento.pdf",
+      "manuales_labcare/LD-560 Datos tecnicos .pdf",
+      "manuales_labcare/LED Light Board Optimization.pdf",
+      "manuales_labcare/4.Clean pipeline OR Repack of LD 560.pdf",
+      "manuales_labcare/2.LD 560&562 Installation Checklist.pdf",
+      "manuales_labcare/LD560 spare parts20260716.pdf",
+      "manuales_labcare/3.LD-560 Calibration & QC.pdf",
+      "manuales_labcare/06.EN Calibration instruction.pdf"
+    ]
   }
 }
