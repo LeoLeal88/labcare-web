@@ -62,5 +62,14 @@
       "manuales_labcare/Technical Information 20240612 Chorus sw 1.2.11 fw7.2.10V3  EN.pdf",
       "manuales_labcare/Notes-for-1.2.11-Expander-SW-update-via-.CPK-file.pdf"
     ]
+  },
+  "Diesse (Italia) Chorus Evo (Analizador Automatizado de Inmunología)": {
+    "tipo_equipo": "Analizador Automatizado de Inmunología",
+    "marca": "Diesse (Italia)",
+    "modelo": "Chorus Evo",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
