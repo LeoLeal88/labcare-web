@@ -21,6 +21,12 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/Manual de usuario Premier Hb9210.pdf",
+      "manuales_labcare/Premier Hb9210 Technical Manual (Rev. 3)_8-May-13.pdf",
+      "manuales_labcare/KYI 001-22 - 2022 Premier Hb9210™ Spare Parts Catalogue.pdf",
+      "manuales_labcare/Premier-Hb9210™- Data Transmission LIS Protocol.pdf",
+      "manuales_labcare/LIS-Cable-Connector-Extension-Kit-Installation_16-Apr-13.pdf"
+    ]
   }
 }
