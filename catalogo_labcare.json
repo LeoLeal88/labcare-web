@@ -145,7 +145,12 @@
     "modelo": "CS-T180",
     "preventivo": [],
     "correctivo": [],
-    "repuestos": {},
+    "repuestos": {
+      "DR 2011692 - Wire J1401/Rising Syringe Pump para CS-T240/CS-T 180. Dirui": [
+        "DR 2011692",
+        "Wire J1401/Rising Syringe Pump para CS-T240/CS-T 180. Dirui"
+      ]
+    },
     "manuales": []
   }
 }
