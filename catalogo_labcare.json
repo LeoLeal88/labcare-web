@@ -138,5 +138,14 @@
       "manuales_labcare/CS680 tubing diagram.pdf",
       "manuales_labcare/Reagent&Sample Disk Assemble.pdf"
     ]
+  },
+  "Dirui CS-T180 (Analizador Automatizado de Química Clínica)": {
+    "tipo_equipo": "Analizador Automatizado de Química Clínica",
+    "marca": "Dirui",
+    "modelo": "CS-T180",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
