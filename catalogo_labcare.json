@@ -151,7 +151,11 @@
         "Wire J1401/Rising Syringe Pump para CS-T240/CS-T 180. Dirui"
       ]
     },
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/CST180 Auto-Chemistry Analyzer Service Manual of  REV.2018-08.pdf",
+      "manuales_labcare/CST180 first installation register failure.pdf",
+      "manuales_labcare/Manual del usuario .pdf"
+    ]
   },
   "Orphee (Suiza) Mythic 18 OT (Analizador Automatizado de Hematología 3 Partes)": {
     "tipo_equipo": "Analizador Automatizado de Hematología 3 Partes",
