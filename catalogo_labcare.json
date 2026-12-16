@@ -161,5 +161,14 @@
     "correctivo": [],
     "repuestos": {},
     "manuales": []
+  },
+  "Dialab Diacheck C4 (Analizador Semiautomatizado De Coagulación)": {
+    "tipo_equipo": "Analizador Semiautomatizado De Coagulación",
+    "marca": "Dialab",
+    "modelo": "Diacheck C4",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
