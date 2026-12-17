@@ -264,7 +264,12 @@
       "Reemplazar los tubos de la bomba peristáltica (2 juegos)"
     ],
     "correctivo": [],
-    "repuestos": {},
+    "repuestos": {
+      "DR 1009394 - Peristaltic pump tube CM-180. Dirui.": [
+        "DR 1009394",
+        "Peristaltic pump tube CM-180. Dirui."
+      ]
+    },
     "manuales": [
       "manuales_labcare/CM-180P operation procedure 2021-03.pdf",
       "manuales_labcare/CM-180P service  manual2024.04.26.pdf",
