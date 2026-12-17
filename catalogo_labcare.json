@@ -18,7 +18,20 @@
     "tipo_equipo": "Analizador Automatizado para Hemoglobina Glicosilada HbA1c",
     "marca": "Trinity",
     "modelo": "Premier Hb9210",
-    "preventivo": [],
+    "preventivo": [
+      "Descontaminar y limpiar las superficies externas con alcohol y secar bien",
+      "Limpiar la guía de la aguja de la sonda y la estación de enjuague activo (ARS) con agua o alcohol",
+      "Limpiar el pistón de zafiro con paño sin pelusa y alcohol reactivo diluido antes de rearmar",
+      "Comprobar los volúmenes de reactivos y renovar el agua depurada de lavado del cabezal de la bomba",
+      "Purgar el aire de las bombas, desburbujeadores, diluidor y cámara de flujo del detector",
+      "Verificar la ausencia de fugas y residuos bajo el horno y en la bandeja de goteo de la sonda",
+      "Registrar la presión del sistema y reemplazar las fritas de columna (2 µm) y de muestra (75 µm)",
+      "Reemplazar los sellos (puerto de inyección, rotor y pistón), diafragmas y válvulas de retención",
+      "Sustituir las tuberías de agua depurada y de desechos, la aguja de la sonda y la jeringa de 500 µL",
+      "Calibrar",
+      "Controlar",
+      "Procesar muestras"
+    ],
     "correctivo": [],
     "repuestos": {
       "AM L0044-004 - Grasa Lubriplate 130 aa para Ultra 2/Premier HB-9210. Amazon": [
