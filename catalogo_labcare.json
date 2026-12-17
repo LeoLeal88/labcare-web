@@ -250,7 +250,18 @@
     "tipo_equipo": "Analizador de Inmunoensayos por Quimioluminiscencia",
     "marca": "Dirui",
     "modelo": "CM-180",
-    "preventivo": [],
+    "preventivo": [
+      "Limpiar la pared interna y externa de la sonda (limpiador y acondicionador en pos. 1)",
+      "Limpiar los paneles externos con paño húmedo (sin alcohol ni solventes)",
+      "Limpiar la pared externa de la sonda con algodón con alcohol (de arriba hacia abajo)",
+      "Limpiar el baño de enjuague con hisopo y agua pura (menos de 50 mL)",
+      "Verificar la dispensación de la sonda en el baño de enjuague",
+      "Limpiar la pared interna y externa de las sondas de enjuague y de desechos",
+      "Lavar el tanque de desechos con agua pura",
+      "Limpiar la cámara de refrigeración, bandeja de reactivos y condensado",
+      "Limpiar la malla del filtro de detergente y los tanques de búfer de lavado y proporción",
+      "Reemplazar los tubos de la bomba peristáltica (2 juegos)"
+    ],
     "correctivo": [],
     "repuestos": {},
     "manuales": [
