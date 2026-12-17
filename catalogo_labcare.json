@@ -20,7 +20,12 @@
     "modelo": "Premier Hb9210",
     "preventivo": [],
     "correctivo": [],
-    "repuestos": {},
+    "repuestos": {
+      "AM L0044-004 - Grasa Lubriplate 130 aa para Ultra 2/Premier HB-9210. Amazon": [
+        "AM L0044-004",
+        "Grasa Lubriplate 130 aa para Ultra 2/Premier HB-9210. Amazon"
+      ]
+    },
     "manuales": [
       "manuales_labcare/Manual de usuario Premier Hb9210.pdf",
       "manuales_labcare/Premier Hb9210 Technical Manual (Rev. 3)_8-May-13.pdf",
