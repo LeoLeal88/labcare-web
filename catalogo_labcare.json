@@ -182,6 +182,9 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/diacheck_c4_manual_rev04a.pdf",
+      "manuales_labcare/SVM_M2 V110 REV1.pdf"
+    ]
   }
 }
