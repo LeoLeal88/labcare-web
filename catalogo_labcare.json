@@ -170,7 +170,10 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/Service Manual M18_M18vet-rev3.pdf",
+      "manuales_labcare/user_manual_mythic_18_vet_1_0.pdf"
+    ]
   },
   "Dialab Diacheck C4 (Analizador Semiautomatizado De Coagulación)": {
     "tipo_equipo": "Analizador Semiautomatizado De Coagulación",
