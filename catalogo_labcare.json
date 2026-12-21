@@ -361,5 +361,14 @@
       "manuales_labcare/diacheck_c4_manual_rev04a.pdf",
       "manuales_labcare/SVM_M2 V110 REV1.pdf"
     ]
+  },
+  "DNA Technology DT Prime 5M1 (Analizador Real Time Thermocycler)": {
+    "tipo_equipo": "Analizador Real Time Thermocycler",
+    "marca": "DNA Technology",
+    "modelo": "DT Prime 5M1",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
