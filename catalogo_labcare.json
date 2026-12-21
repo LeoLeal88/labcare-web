@@ -373,5 +373,14 @@
       "manuales_labcare/day_all_eng_part1.pdf",
       "manuales_labcare/Diagnostics of temperature elements_DTprime.pdf"
     ]
+  },
+  "Daan Gene Smart-32 (Analizador Automatic Nucleic Acid Extraction Instrument)": {
+    "tipo_equipo": "Analizador Automatic Nucleic Acid Extraction Instrument",
+    "marca": "Daan Gene",
+    "modelo": "Smart-32",
+    "preventivo": [],
+    "correctivo": [],
+    "repuestos": {},
+    "manuales": []
   }
 }
