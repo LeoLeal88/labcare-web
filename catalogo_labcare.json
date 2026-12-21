@@ -369,6 +369,9 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/day_all_eng_part1.pdf",
+      "manuales_labcare/Diagnostics of temperature elements_DTprime.pdf"
+    ]
   }
 }
