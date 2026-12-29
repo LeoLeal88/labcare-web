@@ -390,6 +390,12 @@
     "preventivo": [],
     "correctivo": [],
     "repuestos": {},
-    "manuales": []
+    "manuales": [
+      "manuales_labcare/VesMaticCube80 Mantenimiento.pdf",
+      "manuales_labcare/VesMaticCube80_[ServiceENG]_Rev1.2_Feb2010.pdf",
+      "manuales_labcare/VesMaticCube80_InstallationGuideEng.pdf",
+      "manuales_labcare/Cables planos del VESCUBE80.pdf",
+      "manuales_labcare/manual de operación vescube 80.pdf"
+    ]
   }
 }
